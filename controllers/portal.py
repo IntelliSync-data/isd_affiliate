@@ -34,7 +34,12 @@ class AffiliatePortal(http.Controller):
             'state': order.state,
             'state_label': state_labels.get(order.state, order.state),
             'source': order.affiliate_source_id.name or '',
+            'commission': order.affiliate_commission if order.affiliate_commission_state == 'earned' else None,
+            'commission_reversed': order.affiliate_commission_state == 'reversed',
         } for order in orders]
+        # Payouts made to the affiliate; cancelled ones were mistakes, not money
+        payouts = request.env['isd.affiliate.payout'].sudo().search(
+            [('affiliate_id', '=', partner.id), ('state', '=', 'done')])
         counted = Sale.search([('affiliate_id', '=', partner.id), ('state', '!=', 'cancel')])
         paid = counted.filtered(lambda o: o.state == 'sale')
         return request.render('isd_affiliate.portal_my_affiliate', {
@@ -45,6 +50,8 @@ class AffiliatePortal(http.Controller):
             'order_count': len(counted),
             'paid_total': sum(paid.mapped('amount_total')),
             'currency': request.env.company.currency_id,
+            'commission_label': partner._affiliate_commission_label(),
+            'payouts': payouts,
             'page_name': 'affiliate',
         })
 

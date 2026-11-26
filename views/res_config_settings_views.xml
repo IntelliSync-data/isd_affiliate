@@ -14,6 +14,15 @@
                             <div class="text-muted mt-1">Each link adds <code>?ref=&lt;code&gt;&amp;ssm=&lt;source&gt;</code>.</div>
                         </setting>
                     </block>
+                    <block title="Commission">
+                        <setting string="Default commission"
+                                 help="Given to new affiliates, per paid order. Each affiliate can then get their own rate.">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="isd_affiliate_commission_rate" style="width: 9rem;"/>
+                                <field name="isd_affiliate_commission_type" widget="radio" options="{'horizontal': true}"/>
+                            </div>
+                        </setting>
+                    </block>
                     <block title="Sign-up">
                         <setting help="Anyone can register as an affiliate on /register-affiliate. Affiliates are portal users: they never get into the back office.">
                             <field name="isd_affiliate_signup_enabled"/>

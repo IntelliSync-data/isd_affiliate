@@ -6,14 +6,31 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 15:09+0000\n"
-"PO-Revision-Date: 2026-11-19 15:09+0000\n"
+"POT-Creation-Date: 2026-11-26 16:39+0000\n"
+"PO-Revision-Date: 2026-11-26 16:39+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid "%(name)s is owed %(owed)s: a payout cannot be more than that."
+msgstr "%(name)s đang được nợ %(owed)s: không thể chi nhiều hơn số này."
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/res_partner.py:0
+msgid "%s per order"
+msgstr "%s mỗi đơn"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "<span class=\"text-muted\">Your commission:</span>"
+msgstr "<span class=\"text-muted\">Hoa hồng của bạn:</span>"
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_service_package_form_affiliate
@@ -28,9 +45,44 @@ msgstr "<strong>Tiếp thị liên kết</strong>"
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
 msgid ""
+"<strong>Commission</strong>\n"
+"                            <span class=\"text-muted small\">per paid order</span>"
+msgstr ""
+"<strong>Hoa hồng</strong>\n"
+"                            <span class=\"text-muted small\">trên mỗi đơn đã thanh toán</span>"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "A change of rate applies to the orders paid afterwards."
+msgstr "Đổi mức hoa hồng chỉ áp dụng cho các đơn thanh toán sau đó."
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/res_partner.py:0
+msgid "A commission in percent cannot be over 100%."
+msgstr "Hoa hồng theo phần trăm không được quá 100%."
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid "A payout cannot be changed. Cancel it and record a new one."
+msgstr "Không sửa được lần chi trả. Hãy huỷ rồi ghi lần mới."
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid ""
+"A payout cannot be deleted. Cancel it instead: it stays in the history."
+msgstr "Không xoá được lần chi trả. Hãy huỷ: lần chi vẫn nằm trong lịch sử."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid ""
 "A rejected affiliate has no link and their referrals stop counting. "
 "Continue?"
-msgstr "Người bị từ chối sẽ không còn link, và đơn họ giới thiệu không còn được ghi nhận. Tiếp tục?"
+msgstr ""
+"Người bị từ chối sẽ không còn link, và đơn họ giới thiệu không còn được ghi "
+"nhận. Tiếp tục?"
 
 #. module: isd_affiliate
 #: model:ir.model.fields.selection,name:isd_affiliate.selection__isd_affiliate_source__status__active
@@ -44,6 +96,7 @@ msgid "Add a place affiliates share their links"
 msgstr "Thêm nơi người tiếp thị chia sẻ link"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__affiliate_id
 #: model:ir.model.fields,field_description:isd_affiliate.field_sale_order__affiliate_id
 #: model:ir.model.fields,field_description:isd_affiliate.field_user_profile__affiliate_id
 #: model:ir.model.fields.selection,name:isd_affiliate.selection__res_partner__company_type__affiliate
@@ -51,6 +104,7 @@ msgstr "Thêm nơi người tiếp thị chia sẻ link"
 #: model:ir.ui.menu,name:isd_affiliate.menu_root
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_home_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_sales_order_filter_affiliate
 msgid "Affiliate"
 msgstr "Tiếp thị liên kết"
@@ -65,6 +119,17 @@ msgstr "Tiếp thị liên kết (portal)"
 #: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_code
 msgid "Affiliate Code"
 msgstr "Mã thành viên"
+
+#. module: isd_affiliate
+#: model:ir.model,name:isd_affiliate.model_isd_affiliate_payout
+msgid "Affiliate Commission Payout"
+msgstr "Chi trả hoa hồng affiliate"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_currency_id
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_currency_id
+msgid "Affiliate Currency"
+msgstr "Tiền tệ affiliate"
 
 #. module: isd_affiliate
 #: model:res.groups,name:isd_affiliate.group_affiliate_manager
@@ -113,9 +178,14 @@ msgstr "Người tiếp thị"
 msgid ""
 "Affiliates appear here when they sign up on /register-affiliate, or when a "
 "contact is set to Affiliate."
-msgstr "Người tiếp thị xuất hiện ở đây khi họ đăng ký tại /register-affiliate, hoặc khi một liên hệ được đặt loại Tiếp thị liên kết."
+msgstr ""
+"Người tiếp thị xuất hiện ở đây khi họ đăng ký tại /register-affiliate, hoặc "
+"khi một liên hệ được đặt loại Tiếp thị liên kết."
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__amount
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__res_config_settings__isd_affiliate_commission_type__fixed
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__res_partner__affiliate_commission_type__fixed
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
 msgid "Amount"
 msgstr "Số tiền"
@@ -142,7 +212,9 @@ msgstr "Key này đã được nguồn khác dùng."
 msgid ""
 "Anyone can register as an affiliate on /register-affiliate. Affiliates are "
 "portal users: they never get into the back office."
-msgstr "Ai cũng đăng ký làm người tiếp thị được tại /register-affiliate. Họ là user portal: không bao giờ vào được trang quản trị."
+msgstr ""
+"Ai cũng đăng ký làm người tiếp thị được tại /register-affiliate. Họ là user "
+"portal: không bao giờ vào được trang quản trị."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
@@ -167,6 +239,11 @@ msgid "Archived"
 msgstr "Đã lưu trữ"
 
 #. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+msgid "Bank transfer reference..."
+msgstr "Mã giao dịch chuyển khoản..."
+
+#. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
 msgid "Base URL"
 msgstr "Base URL"
@@ -177,6 +254,116 @@ msgstr "Base URL"
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.signup
 msgid "Become an affiliate"
 msgstr "Đăng ký tiếp thị liên kết"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_list
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Cancel Payout"
+msgstr "Huỷ lần chi"
+
+#. module: isd_affiliate
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__isd_affiliate_payout__state__cancelled
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
+msgid "Cancelled"
+msgstr "Đã huỷ"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__cancelled_by_id
+msgid "Cancelled by"
+msgstr "Người huỷ"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__cancelled_on
+msgid "Cancelled on"
+msgstr "Ngày huỷ"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Close"
+msgstr "Đóng"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_commission_rate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_commission_rate
+#: model:ir.model.fields,field_description:isd_affiliate.field_sale_order__affiliate_commission
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
+msgid "Commission"
+msgstr "Hoa hồng"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_commission_earned
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_commission_earned
+msgid "Commission Earned"
+msgstr "Hoa hồng đã kiếm"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__balance_before
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_commission_balance
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_commission_balance
+msgid "Commission Owed"
+msgstr "Hoa hồng còn nợ"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_commission_paid
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_commission_paid
+msgid "Commission Paid"
+msgstr "Hoa hồng đã trả"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+msgid "Commission Payout"
+msgstr "Chi trả hoa hồng"
+
+#. module: isd_affiliate
+#: model:ir.actions.act_window,name:isd_affiliate.action_affiliate_payout
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_payout_ids
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_payout_ids
+#: model:ir.ui.menu,name:isd_affiliate.menu_payouts
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_list
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Commission Payouts"
+msgstr "Chi trả hoa hồng"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_sale_order__affiliate_commission_state
+msgid "Commission Status"
+msgstr "Trạng thái hoa hồng"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_commission_type
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_commission_type
+msgid "Commission Type"
+msgstr "Loại hoa hồng"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Commission earned"
+msgstr "Hoa hồng đã kiếm"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Commission payments"
+msgstr "Lịch sử nhận hoa hồng"
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid "Commission payout of %(amount)s from %(date)s cancelled."
+msgstr "Đã huỷ lần chi hoa hồng %(amount)s ngày %(date)s."
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid "Commission payout of %(amount)s recorded, transferred on %(date)s."
+msgstr "Đã ghi nhận chi hoa hồng %(amount)s, chuyển ngày %(date)s."
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__company_id
+msgid "Company"
+msgstr "Công ty"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__company_type
@@ -232,14 +419,21 @@ msgid "Create from package"
 msgstr "Tạo từ gói"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__create_uid
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__create_date
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__currency_id
+msgid "Currency"
+msgstr "Tiền tệ"
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
@@ -247,11 +441,32 @@ msgid "Date"
 msgstr "Ngày"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_config_settings__isd_affiliate_commission_rate
+msgid "Default Commission"
+msgstr "Hoa hồng mặc định"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_config_settings__isd_affiliate_commission_type
+msgid "Default Commission Type"
+msgstr "Loại hoa hồng mặc định"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
+msgid "Default commission"
+msgstr "Hoa hồng mặc định"
+
+#. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__description
 msgid "Description"
 msgstr "Mô tả"
 
 #. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+msgid "Discard"
+msgstr "Huỷ bỏ"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__display_name
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -266,7 +481,20 @@ msgstr "Mỗi link thêm <code>?ref=&lt;mã&gt;&amp;ssm=&lt;nguồn&gt;</code>."
 msgid ""
 "Each source gives a link of its own, so you can tell TikTok sales from "
 "Facebook ones."
-msgstr "Mỗi nguồn có link riêng, nên phân biệt được đơn đến từ TikTok hay Facebook."
+msgstr ""
+"Mỗi nguồn có link riêng, nên phân biệt được đơn đến từ TikTok hay Facebook."
+
+#. module: isd_affiliate
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__sale_order__affiliate_commission_state__earned
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Earned"
+msgstr "Đã kiếm"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,help:isd_affiliate.field_sale_order__affiliate_commission_state
+msgid ""
+"Earned when the order is paid; reversed when it is cancelled or refunded"
+msgstr "Được tính khi đơn thanh toán đủ; bị trừ lại khi đơn huỷ hoặc hoàn tiền"
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.login
@@ -303,7 +531,21 @@ msgstr "Link chung"
 #: model:res.groups,comment:isd_affiliate.group_affiliate_portal
 msgid ""
 "Given to affiliates who sign up. Their own page only, on /my-affiliate."
-msgstr "Cấp cho người tiếp thị tự đăng ký. Chỉ xem trang riêng của mình tại /my-affiliate."
+msgstr ""
+"Cấp cho người tiếp thị tự đăng ký. Chỉ xem trang riêng của mình tại /my-"
+"affiliate."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
+msgid ""
+"Given to new affiliates, per paid order. Each affiliate can then get their "
+"own rate."
+msgstr "Áp dụng cho affiliate mới, trên mỗi đơn đã thanh toán. Sau đó đặt riêng được cho từng affiliate."
+
+#. module: isd_affiliate
+#: model:ir.model.fields,help:isd_affiliate.field_res_config_settings__isd_affiliate_commission_rate
+msgid "Given to new affiliates. Each affiliate can then get their own rate."
+msgstr "Áp dụng cho affiliate mới. Sau đó đặt riêng được cho từng affiliate."
 
 #. module: isd_affiliate
 #: model:ir.model.fields,help:isd_affiliate.field_isd_affiliate_source__key
@@ -312,6 +554,7 @@ msgid ""
 msgstr "Nằm trong link dưới dạng ssm=<key>. Chỉ chữ thường, số, - và _."
 
 #. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_search_affiliate
 msgid "Group By"
 msgstr "Nhóm theo"
@@ -327,6 +570,7 @@ msgid "I already have an affiliate account"
 msgstr "Tôi đã có tài khoản tiếp thị"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__id
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__id
 msgid "ID"
 msgstr "ID"
@@ -364,11 +608,13 @@ msgid "Key"
 msgstr "Key"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__write_uid
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật bởi"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__write_date
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lúc"
@@ -406,12 +652,13 @@ msgstr "Logo"
 msgid ""
 "Manages affiliates, sources and approvals, and sees the orders they "
 "referred."
-msgstr "Quản lý người tiếp thị, nguồn và việc duyệt, xem các đơn họ giới thiệu."
+msgstr ""
+"Quản lý người tiếp thị, nguồn và việc duyệt, xem các đơn họ giới thiệu."
 
 #. module: isd_affiliate
-#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
-msgid "My details"
-msgstr "Thông tin của tôi"
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
+msgid "Month"
+msgstr "Tháng"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__name
@@ -424,14 +671,18 @@ msgstr "Tên"
 msgid ""
 "New affiliates wait for a manager to approve them. Until then they have no "
 "link and their referrals are not counted."
-msgstr "Người tiếp thị mới phải chờ quản lý duyệt. Trước đó họ chưa có link và đơn họ giới thiệu chưa được ghi nhận."
+msgstr ""
+"Người tiếp thị mới phải chờ quản lý duyệt. Trước đó họ chưa có link và đơn "
+"họ giới thiệu chưa được ghi nhận."
 
 #. module: isd_affiliate
 #: model:ir.model.fields,help:isd_affiliate.field_res_config_settings__isd_affiliate_require_approval
 msgid ""
 "New affiliates wait for a manager: until then they have no link and their "
 "referrals are not counted"
-msgstr "Người tiếp thị mới phải chờ quản lý duyệt: trước đó họ chưa có link và đơn họ giới thiệu chưa được ghi nhận"
+msgstr ""
+"Người tiếp thị mới phải chờ quản lý duyệt: trước đó họ chưa có link và đơn "
+"họ giới thiệu chưa được ghi nhận"
 
 #. module: isd_affiliate
 #: model_terms:ir.actions.act_window,help:isd_affiliate.action_affiliate
@@ -443,12 +694,35 @@ msgstr "Chưa có người tiếp thị nào"
 msgid ""
 "No link yet: set the base URL in Affiliate › Configuration, and approve the "
 "affiliate."
-msgstr "Chưa có link: hãy nhập Base URL ở Tiếp thị liên kết › Cấu hình, và duyệt người tiếp thị này."
+msgstr ""
+"Chưa có link: hãy nhập Base URL ở Tiếp thị liên kết › Cấu hình, và duyệt "
+"người tiếp thị này."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
 msgid "No orders yet. Share your link to get started."
 msgstr "Chưa có đơn nào. Hãy chia sẻ link để bắt đầu."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "No payment yet."
+msgstr "Chưa có lần nhận nào."
+
+#. module: isd_affiliate
+#: model_terms:ir.actions.act_window,help:isd_affiliate.action_affiliate_payout
+msgid "No payout yet"
+msgstr "Chưa có lần chi trả nào"
+
+#. module: isd_affiliate
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__sale_order__affiliate_commission_state__none
+msgid "Not earned yet"
+msgstr "Chưa tính"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__note
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Note"
+msgstr "Ghi chú"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,help:isd_affiliate.field_isd_affiliate_source__status
@@ -460,7 +734,8 @@ msgstr "Chỉ nguồn đang dùng mới chọn được cho link"
 #: model:ir.model.fields,help:isd_affiliate.field_res_users__affiliate_state
 msgid ""
 "Only an approved affiliate has links, and only their referrals are counted"
-msgstr "Chỉ người đã duyệt mới có link, và chỉ đơn họ giới thiệu mới được ghi nhận"
+msgstr ""
+"Chỉ người đã duyệt mới có link, và chỉ đơn họ giới thiệu mới được ghi nhận"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_res_config_settings__isd_affiliate_signup_enabled
@@ -478,9 +753,21 @@ msgid "Orders you referred"
 msgstr "Đơn bạn đã giới thiệu"
 
 #. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Owed"
+msgstr "Còn nợ"
+
+#. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_user_profile__package_has_product
 msgid "Package Has Product"
 msgstr "Gói có sản phẩm"
+
+#. module: isd_affiliate
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__isd_affiliate_payout__state__done
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Paid"
+msgstr "Đã trả"
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
@@ -488,10 +775,28 @@ msgid "Paid orders total"
 msgstr "Tổng tiền đơn đã thanh toán"
 
 #. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Paid to you"
+msgstr "Đã nhận"
+
+#. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.login
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.signup
 msgid "Password"
 msgstr "Mật khẩu"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Payment history"
+msgstr "Lịch sử nhận tiền"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,help:isd_affiliate.field_res_partner__affiliate_commission_rate
+#: model:ir.model.fields,help:isd_affiliate.field_res_users__affiliate_commission_rate
+msgid ""
+"Per paid order. A change applies to the orders paid afterwards; the orders "
+"already paid keep their commission."
+msgstr "Trên mỗi đơn đã thanh toán. Đổi mức chỉ áp dụng cho đơn thanh toán sau đó; đơn đã thanh toán giữ nguyên hoa hồng."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.signup
@@ -531,6 +836,33 @@ msgstr "Profile Management"
 #: model:ir.model.fields,field_description:isd_affiliate.field_sale_order__profile_order_id
 msgid "Profile Order"
 msgstr "Đơn Profile"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+msgid "Record"
+msgstr "Ghi nhận"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Record Payout"
+msgstr "Ghi nhận chi trả"
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/res_partner.py:0
+msgid "Record a Commission Payout"
+msgstr "Ghi nhận chi trả hoa hồng"
+
+#. module: isd_affiliate
+#: model_terms:ir.actions.act_window,help:isd_affiliate.action_affiliate_payout
+msgid "Record a payout with the \"Record Payout\" button on an affiliate."
+msgstr "Ghi nhận chi trả bằng nút \"Ghi nhận chi trả\" trên form affiliate."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_list
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid "Recorded by"
+msgstr "Người ghi"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_link
@@ -578,6 +910,12 @@ msgid "Referred Orders"
 msgstr "Đơn đã giới thiệu"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_partner__affiliate_sale_ids
+#: model:ir.model.fields,field_description:isd_affiliate.field_res_users__affiliate_sale_ids
+msgid "Referred Sale Orders"
+msgstr "Đơn bán được giới thiệu"
+
+#. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
 msgid "Referred orders"
 msgstr "Đơn đã giới thiệu"
@@ -593,6 +931,11 @@ msgstr "Từ chối"
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_search_affiliate
 msgid "Rejected"
 msgstr "Bị từ chối"
+
+#. module: isd_affiliate
+#: model:ir.model.fields.selection,name:isd_affiliate.selection__sale_order__affiliate_commission_state__reversed
+msgid "Reversed"
+msgstr "Đã trừ lại"
 
 #. module: isd_affiliate
 #: model:ir.model.fields,field_description:isd_affiliate.field_user_profile__sale_order_id
@@ -643,11 +986,17 @@ msgid "Sources"
 msgstr "Nguồn"
 
 #. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__state
 #: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_source__status
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_search_affiliate
 msgid "Status"
 msgstr "Trạng thái"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+msgid "Still to be paid"
+msgstr "Chưa nhận"
 
 #. module: isd_affiliate
 #. odoo-python
@@ -656,19 +1005,45 @@ msgid "The Sale Order could not be created. The server log has the details."
 msgstr "Không tạo được đơn bán hàng. Chi tiết nằm trong log máy chủ."
 
 #. module: isd_affiliate
+#: model:ir.model.fields,help:isd_affiliate.field_sale_order__affiliate_commission
+msgid ""
+"The affiliate's commission on this order, fixed when the order was paid"
+msgstr "Hoa hồng của affiliate trên đơn này, chốt lúc đơn được thanh toán"
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/affiliate_payout.py:0
+msgid "The amount paid must be more than zero."
+msgstr "Số tiền chi phải lớn hơn 0."
+
+#. module: isd_affiliate
+#: model:ir.model.fields,help:isd_affiliate.field_isd_affiliate_payout__note
+msgid "The bank transfer reference, for instance"
+msgstr "Ví dụ: mã giao dịch chuyển khoản"
+
+#. module: isd_affiliate
+#. odoo-python
+#: code:addons/isd_affiliate/models/res_partner.py:0
+msgid "The commission cannot be negative."
+msgstr "Hoa hồng không được âm."
+
+#. module: isd_affiliate
 #. odoo-python
 #: code:addons/isd_affiliate/models/affiliate_source.py:0
 msgid ""
 "The key \"%s\" can only hold lowercase letters, digits, - and _, because it "
 "goes into a web address."
-msgstr "Key \"%s\" chỉ được có chữ thường, số, - và _, vì nó nằm trong địa chỉ web."
+msgstr ""
+"Key \"%s\" chỉ được có chữ thường, số, - và _, vì nó nằm trong địa chỉ web."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_source_form
 msgid ""
 "The key goes into each referral link as <code>ssm=&lt;key&gt;</code>. It is filled in from the\n"
 "                        name and can be changed."
-msgstr "Key nằm trong mỗi link giới thiệu dưới dạng <code>ssm=&lt;key&gt;</code>. Key được điền tự động từ tên và sửa được."
+msgstr ""
+"Key nằm trong mỗi link giới thiệu dưới dạng <code>ssm=&lt;key&gt;</code>. "
+"Key được điền tự động từ tên và sửa được."
 
 #. module: isd_affiliate
 #: model:ir.model.fields,help:isd_affiliate.field_res_partner__affiliate_source_id
@@ -681,6 +1056,15 @@ msgstr "Mạng xã hội mà link bên dưới dành cho"
 #: code:addons/isd_affiliate/controllers/signup.py:0
 msgid "The password needs at least %s characters."
 msgstr "Mật khẩu cần ít nhất %s ký tự."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_form
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_list
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_partner_form_affiliate
+msgid ""
+"The payout stays in the history as Cancelled, and the amount is owed again. "
+"Continue?"
+msgstr "Lần chi vẫn nằm trong lịch sử với trạng thái Đã huỷ, và số tiền này lại thành nợ. Tiếp tục?"
 
 #. module: isd_affiliate
 #. odoo-python
@@ -697,7 +1081,9 @@ msgstr "Mã thành viên này đã được dùng."
 #. odoo-python
 #: code:addons/isd_affiliate/controllers/login.py:0
 msgid "This is not an affiliate account. Please use the regular sign-in page."
-msgstr "Đây không phải tài khoản tiếp thị liên kết. Vui lòng dùng trang đăng nhập thông thường."
+msgstr ""
+"Đây không phải tài khoản tiếp thị liên kết. Vui lòng dùng trang đăng nhập "
+"thông thường."
 
 #. module: isd_affiliate
 #. odoo-python
@@ -727,6 +1113,23 @@ msgstr "Đăng nhập sai quá nhiều lần. Vui lòng đợi vài phút."
 #: code:addons/isd_affiliate/controllers/signup.py:0
 msgid "Too many sign-ups from this address. Please try again later."
 msgstr "Có quá nhiều lượt đăng ký từ địa chỉ này. Vui lòng thử lại sau."
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_quotation_tree_affiliate
+msgid "Total"
+msgstr "Tổng"
+
+#. module: isd_affiliate
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_list
+msgid "Total (filter Paid to leave out cancelled ones)"
+msgstr "Tổng (lọc Đã trả để bỏ các lần đã huỷ)"
+
+#. module: isd_affiliate
+#: model:ir.model.fields,field_description:isd_affiliate.field_isd_affiliate_payout__date
+#: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_payout_search
+msgid "Transfer Date"
+msgstr "Ngày chuyển"
 
 #. module: isd_affiliate
 #: model:ir.model,name:isd_affiliate.model_user_profile
@@ -759,7 +1162,9 @@ msgstr "Người tiếp thị dùng nguồn này ở đâu và thế nào"
 msgid ""
 "Where referral links point, e.g. https://bloompod.vn. Each link adds "
 "?ref=<code>&ssm=<source>."
-msgstr "Nơi link giới thiệu trỏ tới, ví dụ https://bloompod.vn. Mỗi link thêm ?ref=<mã>&ssm=<nguồn>."
+msgstr ""
+"Nơi link giới thiệu trỏ tới, ví dụ https://bloompod.vn. Mỗi link thêm "
+"?ref=<mã>&ssm=<nguồn>."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
@@ -783,13 +1188,17 @@ msgstr "YouTube"
 msgid ""
 "Your account is waiting for approval. Your referral links appear here once "
 "it is approved."
-msgstr "Tài khoản của bạn đang chờ duyệt. Link giới thiệu sẽ hiện ở đây khi được duyệt."
+msgstr ""
+"Tài khoản của bạn đang chờ duyệt. Link giới thiệu sẽ hiện ở đây khi được "
+"duyệt."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_affiliate
 msgid ""
 "Your affiliate account was not approved. Please contact us for details."
-msgstr "Tài khoản tiếp thị của bạn không được duyệt. Vui lòng liên hệ chúng tôi để biết thêm."
+msgstr ""
+"Tài khoản tiếp thị của bạn không được duyệt. Vui lòng liên hệ chúng tôi để "
+"biết thêm."
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.portal_my_home_affiliate
@@ -809,9 +1218,9 @@ msgstr "ví dụ: TikTok"
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.res_config_settings_view_form_affiliate
 msgid "https://bloompod.vn"
-msgstr ""
+msgstr "https://bloompod.vn"
 
 #. module: isd_affiliate
 #: model_terms:ir.ui.view,arch_db:isd_affiliate.view_affiliate_source_form
 msgid "tiktok"
-msgstr ""
+msgstr "tiktok"
