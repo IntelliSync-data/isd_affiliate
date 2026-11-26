@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models
 
+from .res_partner import COMMISSION_TYPES
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
@@ -15,3 +17,9 @@ class ResConfigSettings(models.TransientModel):
     isd_affiliate_require_approval = fields.Boolean(
         string='Approve New Affiliates', config_parameter='isd_affiliate.require_approval',
         help='New affiliates wait for a manager: until then they have no link and their referrals are not counted')
+    isd_affiliate_commission_type = fields.Selection(
+        COMMISSION_TYPES, string='Default Commission Type', config_parameter='isd_affiliate.commission_type',
+        default='percent')
+    isd_affiliate_commission_rate = fields.Float(
+        string='Default Commission', config_parameter='isd_affiliate.commission_rate', digits=(16, 2),
+        help='Given to new affiliates. Each affiliate can then get their own rate.')

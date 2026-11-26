@@ -127,6 +127,10 @@ class UserProfile(models.Model):
                         if sale.state != 'cancel':
                             sale._action_cancel()
                         continue
+                    if order.payment_status == 'returned':
+                        # Refunded: the order earns no commission any more
+                        sale._affiliate_reverse_commission()
+                        continue
                     if sale.state not in ('draft', 'sent'):
                         continue
                     referral = {'affiliate_id': order.affiliate_id.id or False,

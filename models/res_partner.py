@@ -7,6 +7,8 @@ from odoo.exceptions import ValidationError
 
 _random = random.SystemRandom()
 
+COMMISSION_TYPES = [('percent', '%'), ('fixed', 'Amount')]
+
 
 def new_code_candidate():
     """XXXX-XXXX-XXXX in digits. Random, not a sequence, so no one can guess
@@ -35,6 +37,26 @@ class ResPartner(models.Model):
     affiliate_link = fields.Char(string='Referral Link', compute='_compute_affiliate_link')
     affiliate_sale_count = fields.Integer(string='Referred Orders', compute='_compute_affiliate_sales')
 
+    # Commission: a percentage of each paid order, or a fixed amount per order
+    affiliate_commission_type = fields.Selection(
+        COMMISSION_TYPES, string='Commission Type', default='percent')
+    affiliate_commission_rate = fields.Float(
+        string='Commission', digits=(16, 2),
+        help='Per paid order. A change applies to the orders paid afterwards; '
+             'the orders already paid keep their commission.')
+    affiliate_currency_id = fields.Many2one('res.currency', compute='_compute_affiliate_commission')
+    affiliate_commission_earned = fields.Monetary(
+        string='Commission Earned', compute='_compute_affiliate_commission',
+        currency_field='affiliate_currency_id')
+    affiliate_commission_paid = fields.Monetary(
+        string='Commission Paid', compute='_compute_affiliate_commission',
+        currency_field='affiliate_currency_id')
+    affiliate_commission_balance = fields.Monetary(
+        string='Commission Owed', compute='_compute_affiliate_commission',
+        currency_field='affiliate_currency_id')
+    affiliate_payout_ids = fields.One2many('isd.affiliate.payout', 'affiliate_id', string='Commission Payouts')
+    affiliate_sale_ids = fields.One2many('sale.order', 'affiliate_id', string='Referred Sale Orders')
+
     _sql_constraints = [
         ('affiliate_code_unique', 'unique(affiliate_code)', 'This affiliate code is already used.'),
     ]
@@ -55,12 +77,96 @@ class ResPartner(models.Model):
     @api.onchange('company_type')
     def onchange_company_type(self):
         super().onchange_company_type()
+        becomes = self.company_type == 'affiliate' and not self.is_affiliate
         self.is_affiliate = self.company_type == 'affiliate'
+        if becomes and not self.affiliate_commission_rate:
+            self.update(self._default_commission())
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        if res.get('is_affiliate') or res.get('company_type') == 'affiliate':
+            res.update({k: v for k, v in self._default_commission().items() if k in fields_list})
+        return res
 
     @api.constrains('is_affiliate', 'is_company')
     def _check_affiliate_is_a_person(self):
         if any(p.is_affiliate and p.is_company for p in self):
             raise ValidationError(_('An affiliate is a person, not a company.'))
+
+    # ------------------------------------------------------------ commission
+    @api.model
+    def _default_commission(self):
+        """The commission from Configuration, given to a contact when it becomes an affiliate."""
+        param = self.env['ir.config_parameter'].sudo().get_param
+        kind = param('isd_affiliate.commission_type') or 'percent'
+        try:
+            rate = float(param('isd_affiliate.commission_rate') or 0.0)
+        except ValueError:
+            rate = 0.0
+        return {
+            'affiliate_commission_type': kind if kind in dict(COMMISSION_TYPES) else 'percent',
+            'affiliate_commission_rate': rate,
+        }
+
+    @staticmethod
+    def _becomes_affiliate(vals):
+        return bool(vals.get('is_affiliate') or vals.get('company_type') == 'affiliate')
+
+    @api.constrains('affiliate_commission_type', 'affiliate_commission_rate')
+    def _check_affiliate_commission(self):
+        for partner in self:
+            if partner.affiliate_commission_rate < 0:
+                raise ValidationError(_('The commission cannot be negative.'))
+            if partner.affiliate_commission_type == 'percent' and partner.affiliate_commission_rate > 100:
+                raise ValidationError(_('A commission in percent cannot be over 100%.'))
+
+    @api.depends('is_affiliate', 'affiliate_sale_ids.affiliate_commission',
+                 'affiliate_sale_ids.affiliate_commission_state',
+                 'affiliate_payout_ids.amount', 'affiliate_payout_ids.state')
+    def _compute_affiliate_commission(self):
+        currency = self.env.company.currency_id
+        earned, paid = {}, {}
+        affiliates = self.filtered('is_affiliate').filtered('id')
+        if affiliates:
+            # The sums come from the database: write the pending changes first
+            self.env['sale.order'].flush_model(['affiliate_id', 'affiliate_commission', 'affiliate_commission_state'])
+            self.env['isd.affiliate.payout'].flush_model(['affiliate_id', 'amount', 'state'])
+            for partner, total in self.env['sale.order'].sudo()._read_group(
+                    [('affiliate_id', 'in', affiliates.ids), ('affiliate_commission_state', '=', 'earned')],
+                    ['affiliate_id'], ['affiliate_commission:sum']):
+                earned[partner.id] = total
+            for partner, total in self.env['isd.affiliate.payout'].sudo()._read_group(
+                    [('affiliate_id', 'in', affiliates.ids), ('state', '=', 'done')],
+                    ['affiliate_id'], ['amount:sum']):
+                paid[partner.id] = total
+        for partner in self:
+            partner.affiliate_currency_id = currency
+            partner.affiliate_commission_earned = earned.get(partner.id, 0.0)
+            partner.affiliate_commission_paid = paid.get(partner.id, 0.0)
+            partner.affiliate_commission_balance = currency.round(
+                partner.affiliate_commission_earned - partner.affiliate_commission_paid)
+
+    def _affiliate_commission_label(self):
+        """"10% per order" or "50,000 ₫ per order", for the affiliate's page."""
+        self.ensure_one()
+        if self.affiliate_commission_type == 'fixed':
+            amount = self.env.company.currency_id.format(self.affiliate_commission_rate)
+        else:
+            amount = '%s%%' % ('%g' % self.affiliate_commission_rate)
+        return _('%s per order', amount)
+
+    def action_affiliate_record_payout(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Record a Commission Payout'),
+            'res_model': 'isd.affiliate.payout',
+            'view_mode': 'form',
+            'views': [(self.env.ref('isd_affiliate.view_affiliate_payout_form').id, 'form')],
+            'target': 'new',
+            'context': {'default_affiliate_id': self.id},
+        }
 
     # ------------------------------------------------------------ code
     @api.model
@@ -78,14 +184,24 @@ class ResPartner(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if self._becomes_affiliate(vals) and 'affiliate_commission_rate' not in vals:
+                vals.update({k: v for k, v in self._default_commission().items() if k not in vals})
         partners = super().create(vals_list)
         partners._ensure_affiliate_code()
         return partners
 
     def write(self, vals):
+        newcomers = self.browse()
+        if self._becomes_affiliate(vals) and 'affiliate_commission_rate' not in vals:
+            newcomers = self.filtered(lambda p: not p.is_affiliate)
         res = super().write(vals)
-        if vals.get('is_affiliate') or vals.get('company_type') == 'affiliate':
+        if self._becomes_affiliate(vals):
             self._ensure_affiliate_code()
+        if newcomers:
+            defaults = {k: v for k, v in self._default_commission().items() if k not in vals}
+            if defaults:
+                super(ResPartner, newcomers).write(defaults)
         return res
 
     # ------------------------------------------------------------ links

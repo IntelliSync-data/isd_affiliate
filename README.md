@@ -44,6 +44,41 @@ Phụ thuộc: `contacts`, `portal`, `auth_signup`, `sale`, `isd_profile_managem
   - số đơn đã giới thiệu, tổng tiền đơn đã thanh toán
   - danh sách đơn, **không** hiện thông tin người mua
 
+## Hoa hồng
+
+**Mức hoa hồng** đặt trên form affiliate (khung Affiliate): nhập số, bên cạnh chọn **%** (phần trăm giá trị đơn) hoặc **Amount** (số tiền cố định mỗi đơn).
+- Affiliate mới lấy mức **Hoa hồng mặc định** trong **Affiliate → Configuration**. Sau đó sửa riêng được cho từng người.
+- Phần trăm tối đa 100%, không được âm.
+
+**Khi nào được tính:**
+
+| Đơn | Hoa hồng của đơn |
+|---|---|
+| Thanh toán một phần | Chưa tính |
+| **Thanh toán đủ** (SO thành Sales Order) | **Chốt** theo mức của affiliate lúc đó, ghi trên SO (cột Commission) |
+| Huỷ | Trừ lại |
+| Hoàn tiền (`returned`) | Trừ lại. Nếu đã chi rồi thì "Còn nợ" thành số âm, quản lý tự xử lý |
+
+- Đổi mức hoa hồng chỉ áp dụng cho đơn thanh toán sau đó. Đơn đã thanh toán giữ nguyên số đã chốt.
+- Hoa hồng tính trên giá SO, tức đúng số tiền khách trả. Tiền tệ là tiền tệ của công ty.
+
+**Trên form affiliate:**
+- **Đã kiếm / Đã trả / Còn nợ**.
+- Nút **Ghi nhận chi trả**: nhập số tiền, ngày chuyển (mặc định hôm nay), ghi chú (ví dụ mã giao dịch ngân hàng).
+  - Không chi được nhiều hơn số còn nợ.
+  - Mỗi lần chi được ghi vào chatter của affiliate.
+- Tab **Commission Payouts**: lịch sử chi trả.
+  - Ghi sai thì bấm ⊘ để **huỷ**. Lần chi vẫn nằm trong lịch sử với trạng thái Đã huỷ, và số tiền đó lại thành nợ.
+  - Lần chi **không sửa được số tiền, không xoá được**; chỉ sửa được ghi chú.
+
+**Menu Affiliate → Commission Payouts:** mọi lần chi của mọi affiliate. Mặc định lọc "Đã trả"; nhóm được theo affiliate và theo tháng.
+
+**Trang `/my-affiliate`** (affiliate chỉ xem, không sửa được gì):
+- "Hoa hồng của bạn: 10% mỗi đơn" (hoặc "50.000 ₫ mỗi đơn")
+- Hoa hồng đã kiếm, **đã nhận** (kèm icon 👁 mở lịch sử: ngày nào nhận bao nhiêu, ghi chú), chưa nhận
+- Cột **Hoa hồng** trong danh sách đơn
+- Lần chi đã huỷ không hiện cho affiliate.
+
 ## Đơn hàng
 
 Đơn Profile Management của package có sản phẩm sinh Sale Order đi kèm:

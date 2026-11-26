@@ -217,7 +217,7 @@ Chỉ áp dụng cho package **đã gắn sản phẩm**. Package không gắn s
 ## 5. ❓ Còn cần chốt
 
 1. **Hoá đơn:** khi SO thành "Sales Order" (thanh toán đủ), có cần **tự tạo hoá đơn** không? Đề xuất: chưa, dừng ở Sales Order.
-2. **Hoa hồng** để bản sau? Bản này đã ghi đủ affiliate và nguồn trên từng đơn, sau này tính hoa hồng chỉ là thêm phần mới.
+2. **Hoa hồng:** ✅ đã làm ở bản 1.1, xem mục 8.
 3. **Phạm vi đơn:** bản này chỉ gắn affiliate cho đơn Profile Management và SO tạo tay. Sau này có cần cho website shop hay POS không?
 4. **Deploy:** repo GitHub riêng `isd_affiliate`? Lên những server nào (bloompod, vfo, ehub, kclickphoto)?
 5. **Tiền tệ:** giá trong Profile Management chưa gắn tiền tệ (việc `pm_currency` còn treo). SO tạm dùng tiền tệ của công ty. Có khách nào bán bằng nhiều loại tiền không?
@@ -227,7 +227,7 @@ Chỉ áp dụng cho package **đã gắn sản phẩm**. Package không gắn s
 ## 6. Ngoài phạm vi bản này
 
 - Xử lý hoàn tiền (`returned`) trên SO: bàn sau.
-- Tính và chi trả hoa hồng.
+- ~~Tính và chi trả hoa hồng~~: đã làm ở bản 1.1 (mục 8).
 - Affiliate nhiều cấp.
 - Đăng nhập bằng Google/Facebook cho affiliate.
 
@@ -249,3 +249,23 @@ Chỉ áp dụng cho package **đã gắn sản phẩm**. Package không gắn s
 - **Tour UI trên Chrome:** đăng ký → trang affiliate → chọn nguồn → copy link.
 - **Thử upgrade trên DB có sẵn Profile Management**, gồm cả bản `.bloompod` / `.vfo`.
 - **Bản dịch tiếng Việt.** README gồm cấu hình và định dạng API cho frontend.
+
+---
+
+## 8. Hoa hồng (bản 1.1, duyệt 26/11/2026)
+
+- **Mức hoa hồng** trên từng affiliate: một số, kèm chọn **%** hoặc **số tiền cố định mỗi đơn**. Mức mặc định cho affiliate mới nằm trong Configuration.
+- **Đơn được tính:** chỉ đơn **thanh toán đủ** (SO thành Sales Order). Đơn huỷ không tính.
+- **Chốt trên từng đơn** lúc đơn được thanh toán. Đổi mức chỉ áp dụng cho đơn sau.
+- **Hoàn tiền** (`returned`) hoặc huỷ sau khi đã tính thì **trừ lại** hoa hồng của đơn đó. Đã chi rồi thì số còn nợ có thể âm.
+- **Chi trả:**
+  - Quản lý bấm **Ghi nhận chi trả**: số tiền, ngày chuyển (**mặc định hôm nay**), ghi chú.
+  - **Không cho chi quá số còn nợ.**
+  - Không sửa số tiền, không xoá; ghi sai thì **huỷ** (vẫn còn trong lịch sử).
+- **Backend:** form affiliate hiện Đã kiếm / Đã trả / Còn nợ, có tab lịch sử chi trả, và menu Commission Payouts cho mọi affiliate.
+- **Trang affiliate:** chỉ xem mức hoa hồng mỗi đơn, hoa hồng đã kiếm, đã nhận, chưa nhận, icon 👁 mở lịch sử nhận tiền (ngày, số tiền), và hoa hồng từng đơn.
+- **Kỹ thuật:**
+  - `sale.order`: `affiliate_commission`, `affiliate_commission_state` (none / earned / reversed)
+  - `res.partner`: `affiliate_commission_type` (percent / fixed), `affiliate_commission_rate`, các tổng tính toán
+  - model mới `isd.affiliate.payout`: affiliate, ngày, số tiền, ghi chú, trạng thái paid / cancelled, người huỷ, ngày huỷ
+  - cấu hình `isd_affiliate.commission_type`, `isd_affiliate.commission_rate`

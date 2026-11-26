@@ -199,6 +199,77 @@
                     </div>
                 </div>
 
+                <div class="card mb-3 o_isd_aff_commission">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <span class="text-muted">Your commission:</span>
+                            <strong class="fs-5" t-out="commission_label"/>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-4">
+                                <div class="text-muted small">Commission earned</div>
+                                <div class="fs-4" t-out="affiliate.affiliate_commission_earned"
+                                     t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="text-muted small">Paid to you</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-4" t-out="affiliate.affiliate_commission_paid"
+                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    <button type="button" class="btn btn-link p-0 o_isd_aff_history_btn"
+                                            data-bs-toggle="modal" data-bs-target="#isd_aff_payouts"
+                                            title="Payment history" aria-label="Payment history">
+                                        <i class="fa fa-eye fa-lg"/>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="text-muted small">Still to be paid</div>
+                                <div class="fs-4" t-out="affiliate.affiliate_commission_balance"
+                                     t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="isd_aff_payouts" tabindex="-1" aria-labelledby="isd_aff_payouts_title" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="isd_aff_payouts_title">Commission payments</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                            </div>
+                            <div class="modal-body">
+                                <div t-if="not payouts" class="text-muted">No payment yet.</div>
+                                <table t-else="" class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Note</th>
+                                            <th class="text-end">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="payouts" t-as="payout">
+                                            <td t-out="payout.date" t-options="{'widget': 'date'}"/>
+                                            <td class="text-muted" t-out="payout.note or ''"/>
+                                            <td class="text-end" t-out="payout.amount"
+                                                t-options="{'widget': 'monetary', 'display_currency': payout.currency_id}"/>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="2">Total</th>
+                                            <th class="text-end" t-out="affiliate.affiliate_commission_paid"
+                                                t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <h5>Orders you referred</h5>
                 <div t-if="not orders" class="text-muted">No orders yet. Share your link to get started.</div>
                 <div t-else="" class="table-responsive">
@@ -209,6 +280,7 @@
                                 <th>Product</th>
                                 <th>Source</th>
                                 <th class="text-end">Amount</th>
+                                <th class="text-end">Commission</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -219,6 +291,12 @@
                                 <td t-out="order['source']"/>
                                 <td class="text-end" t-out="order['amount']"
                                     t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/>
+                                <td class="text-end">
+                                    <t t-if="order['commission'] is not None" t-out="order['commission']"
+                                       t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/>
+                                    <span t-elif="order['commission_reversed']" class="text-muted text-decoration-line-through">Cancelled</span>
+                                    <span t-else="" class="text-muted">-</span>
+                                </td>
                                 <td>
                                     <span t-attf-class="badge #{'text-bg-success' if order['state'] == 'sale' else ('text-bg-secondary' if order['state'] == 'cancel' else 'text-bg-info')}"
                                           t-out="order['state_label']"/>

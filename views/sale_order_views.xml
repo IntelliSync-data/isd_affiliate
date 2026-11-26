@@ -8,6 +8,13 @@
             <field name="client_order_ref" position="after">
                 <field name="affiliate_id" options="{'no_create': True}"/>
                 <field name="affiliate_source_id" options="{'no_create': True}" invisible="not affiliate_id"/>
+                <label for="affiliate_commission" invisible="not affiliate_id"/>
+                <div class="o_row" invisible="not affiliate_id">
+                    <field name="affiliate_commission" invisible="affiliate_commission_state == 'none'"/>
+                    <field name="affiliate_commission_state" widget="badge"
+                           decoration-success="affiliate_commission_state == 'earned'"
+                           decoration-danger="affiliate_commission_state == 'reversed'"/>
+                </div>
                 <field name="profile_order_id" invisible="not profile_order_id"/>
             </field>
         </field>
@@ -22,6 +29,7 @@
             <field name="client_order_ref" position="after">
                 <field name="affiliate_id" optional="show"/>
                 <field name="affiliate_source_id" optional="hide"/>
+                <field name="affiliate_commission" optional="hide" sum="Total"/>
             </field>
         </field>
     </record>

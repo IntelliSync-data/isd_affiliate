@@ -42,7 +42,55 @@
                             </div>
                         </group>
                     </group>
+                    <div class="border-top pt-3 mt-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <strong>Commission</strong>
+                            <span class="text-muted small">per paid order</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-end gap-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="affiliate_commission_rate" class="o_isd_aff_rate oe_inline" style="width: 9rem;"/>
+                                <field name="affiliate_commission_type" widget="radio" options="{'horizontal': true}" class="oe_inline"/>
+                            </div>
+                            <field name="affiliate_currency_id" invisible="1"/>
+                            <div class="text-center">
+                                <div class="text-muted small">Earned</div>
+                                <field name="affiliate_commission_earned" class="fw-bold"/>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-muted small">Paid</div>
+                                <field name="affiliate_commission_paid" class="fw-bold"/>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-muted small">Owed</div>
+                                <field name="affiliate_commission_balance" class="fw-bold"
+                                       decoration-danger="affiliate_commission_balance &lt; 0"/>
+                            </div>
+                            <button name="action_affiliate_record_payout" type="object" string="Record Payout"
+                                    icon="fa-money" class="btn-primary" invisible="not id"/>
+                        </div>
+                        <div class="text-muted small mt-1">A change of rate applies to the orders paid afterwards.</div>
+                    </div>
                 </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="affiliate_payouts" string="Commission Payouts" invisible="not is_affiliate"
+                      groups="isd_affiliate.group_affiliate_manager">
+                    <field name="affiliate_payout_ids" readonly="1">
+                        <list decoration-muted="state == 'cancelled'" create="false" delete="false">
+                            <field name="date"/>
+                            <field name="note"/>
+                            <field name="amount"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="create_uid" string="Recorded by" optional="show"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                            <field name="cancelled_by_id" optional="hide"/>
+                            <button name="action_cancel" type="object" icon="fa-ban" title="Cancel Payout"
+                                    invisible="state != 'done'"
+                                    confirm="The payout stays in the history as Cancelled, and the amount is owed again. Continue?"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
@@ -78,6 +126,10 @@
                 <field name="email" optional="show"/>
                 <field name="phone" optional="show"/>
                 <field name="affiliate_sale_count" string="Referred Orders" optional="show"/>
+                <field name="affiliate_currency_id" column_invisible="True"/>
+                <field name="affiliate_commission_earned" optional="hide"/>
+                <field name="affiliate_commission_paid" optional="hide"/>
+                <field name="affiliate_commission_balance" optional="show"/>
                 <field name="affiliate_state" widget="badge"
                        decoration-warning="affiliate_state == 'pending'"
                        decoration-success="affiliate_state == 'approved'"

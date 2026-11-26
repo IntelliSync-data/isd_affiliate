@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Opened from "Record Payout" on the affiliate -->
+    <record id="view_affiliate_payout_form" model="ir.ui.view">
+        <field name="name">isd.affiliate.payout.form</field>
+        <field name="model">isd.affiliate.payout</field>
+        <field name="arch" type="xml">
+            <form string="Commission Payout">
+                <header invisible="not id">
+                    <button name="action_cancel" type="object" string="Cancel Payout" invisible="state != 'done'"
+                            confirm="The payout stays in the history as Cancelled, and the amount is owed again. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="affiliate_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="balance_before" invisible="id"/>
+                            <field name="amount" readonly="id"/>
+                            <field name="date" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="note" placeholder="Bank transfer reference..."/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="cancelled_by_id" invisible="state != 'cancelled'"/>
+                            <field name="cancelled_on" invisible="state != 'cancelled'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer invisible="id">
+                    <button string="Record" special="save" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_affiliate_payout_list" model="ir.ui.view">
+        <field name="name">isd.affiliate.payout.list</field>
+        <field name="model">isd.affiliate.payout</field>
+        <field name="arch" type="xml">
+            <list string="Commission Payouts" create="false" decoration-muted="state == 'cancelled'">
+                <field name="date"/>
+                <field name="affiliate_id"/>
+                <field name="note" optional="show"/>
+                <field name="amount" sum="Total (filter Paid to leave out cancelled ones)"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="create_uid" string="Recorded by" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <button name="action_cancel" type="object" icon="fa-ban" title="Cancel Payout"
+                        invisible="state != 'done'"
+                        confirm="The payout stays in the history as Cancelled, and the amount is owed again. Continue?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_affiliate_payout_search" model="ir.ui.view">
+        <field name="name">isd.affiliate.payout.search</field>
+        <field name="model">isd.affiliate.payout</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="affiliate_id"/>
+                <field name="note"/>
+                <filter name="done" string="Paid" domain="[('state', '=', 'done')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="date" string="Transfer Date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_affiliate" string="Affiliate" context="{'group_by': 'affiliate_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_affiliate_payout" model="ir.actions.act_window">
+        <field name="name">Commission Payouts</field>
+        <field name="path">affiliate-payouts</field>
+        <field name="res_model">isd.affiliate.payout</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False, 'search_default_done': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No payout yet</p>
+            <p>Record a payout with the "Record Payout" button on an affiliate.</p>
+        </field>
+    </record>
+</odoo>
