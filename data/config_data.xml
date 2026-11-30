@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Sign-up is open out of the box; a manager can close it in Settings -->
-    <record id="param_signup_enabled" model="ir.config_parameter">
-        <field name="key">isd_affiliate.signup_enabled</field>
-        <field name="value">True</field>
-    </record>
+    <!-- Sign-up is open out of the box; a manager can close it in Settings.
+
+         Deliberately a <function> and not a <record>.
+
+         The key is bound to a Settings checkbox (res.config.settings
+         isd_affiliate_signup_enabled, config_parameter=...). When a manager
+         unticks it, Odoo calls set_param(key, False), and set_param DELETES the
+         row rather than storing 'False' - taking the record's XML id with it.
+         Ticking it again creates a fresh row that no XML id points at.
+
+         A <record> would then try to CREATE the key on the next module upgrade
+         and die on the unique constraint:
+             duplicate key value violates unique constraint
+             "ir_config_parameter_key_uniq"
+
+         set_param has no such problem: it writes when the key is there and
+         creates only when it is not. Inside a noupdate="1" block the function
+         runs on install only, so an upgrade never overwrites the manager's
+         choice. -->
+    <function model="ir.config_parameter" name="set_param">
+        <value eval="'isd_affiliate.signup_enabled'"/>
+        <value eval="'True'"/>
+    </function>
 </odoo>
