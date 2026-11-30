@@ -2,7 +2,29 @@
 from odoo import http
 from odoo.http import request
 
+from odoo.addons.portal.controllers.portal import CustomerPortal
+
 ORDER_LIMIT = 50
+
+
+class AffiliateCustomerPortal(CustomerPortal):
+    """An affiliate never lands on the generic portal home.
+
+    Redirecting at sign-in alone is not enough: it only covers the one moment
+    the session starts, and only when no other destination was asked for. An
+    affiliate reaching /my any other way - a bookmark, the browser's back
+    button, or signing in on /web/login after being bounced there with
+    ?redirect=/my - would still end up on a page that is not theirs.
+
+    Guarding the route itself is the only place that catches every way in.
+    """
+
+    @http.route()
+    def home(self, **kw):
+        user = request.env.user
+        if not user._is_public() and user.partner_id.is_affiliate:
+            return request.redirect('/my-affiliate')
+        return super().home(**kw)
 
 
 class AffiliatePortal(http.Controller):
