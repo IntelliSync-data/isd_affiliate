@@ -139,7 +139,7 @@ class TestSignupAndApi(HttpCase):
 
     def test_affiliate_login_refuses_other_accounts(self):
         self.env['res.users'].create({'name': 'Staff', 'login': 'staff@company.test', 'password': 'staff-pass-1',
-                                      'groups_id': [(6, 0, self.env.ref('base.group_user').ids)]})
+                                      'group_ids': [(6, 0, self.env.ref('base.group_user').ids)]})
         page, token = self._form('/login-affiliate')
         response = self.url_open('/login-affiliate', data={
             'login': 'staff@company.test', 'password': 'staff-pass-1', 'csrf_token': token})

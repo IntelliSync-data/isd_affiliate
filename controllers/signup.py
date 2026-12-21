@@ -63,7 +63,7 @@ class AffiliateSignup(http.Controller):
             return self._render(dict(values, error=_('Could not create your account. Please try again.')))
         # authenticate() opens its own cursor, so the new user must be committed first
         request.env.cr.commit()
-        request.session.authenticate(request.db, {
+        request.session.authenticate(request.env, {
             'login': login, 'password': post['password'], 'type': 'password'})
         return request.redirect('/my-affiliate')
 
@@ -107,5 +107,5 @@ class AffiliateSignup(http.Controller):
             'partner_id': partner.id,
             'password': password,
         })
-        user.write({'groups_id': [(4, env.ref('isd_affiliate.group_affiliate_portal').id)]})
+        user.write({'group_ids': [(4, env.ref('isd_affiliate.group_affiliate_portal').id)]})
         return user.login

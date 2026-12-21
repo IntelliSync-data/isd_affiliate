@@ -82,6 +82,6 @@ class AffiliatePortal(http.Controller):
         """A source's icon for the affiliate page: portal users cannot read sources themselves."""
         source = request.env['isd.affiliate.source'].sudo().browse(source_id).exists()
         if not source or not source.icon or source.status != 'active':
-            return request.not_found()
+            raise request.not_found()
         stream = request.env['ir.binary']._get_image_stream_from(source, 'icon')
         return stream.get_response(max_age=3600)

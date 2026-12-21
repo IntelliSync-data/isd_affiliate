@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Affiliate (by ISD)',
-    'version': '18.0.1.1.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales',
     'summary': 'Affiliates who sign up themselves, member codes, referral links by '
                'social network, and referred orders tracked to the right affiliate',

@@ -13,7 +13,7 @@
                     <field name="affiliate_sale_count" widget="statinfo" string="Referred"/>
                 </button>
             </div>
-            <xpath expr="//div[hasclass('oe_title')]" position="after">
+            <xpath expr="//sheet/div[hasclass('mb8')]" position="after">
                 <field name="is_affiliate" invisible="1"/>
                 <div class="o_isd_affiliate_box border rounded p-3 mb-3" invisible="not is_affiliate"
                      groups="isd_affiliate.group_affiliate_manager">
@@ -152,7 +152,7 @@
                 <filter string="Rejected" name="rejected" domain="[('affiliate_state', '=', 'rejected')]"/>
                 <separator/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Status" name="group_state" context="{'group_by': 'affiliate_state'}"/>
                 </group>
             </search>

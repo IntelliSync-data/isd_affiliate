@@ -57,9 +57,10 @@ class ResPartner(models.Model):
     affiliate_payout_ids = fields.One2many('isd.affiliate.payout', 'affiliate_id', string='Commission Payouts')
     affiliate_sale_ids = fields.One2many('sale.order', 'affiliate_id', string='Referred Sale Orders')
 
-    _sql_constraints = [
-        ('affiliate_code_unique', 'unique(affiliate_code)', 'This affiliate code is already used.'),
-    ]
+    _affiliate_code_unique = models.Constraint(
+        'unique(affiliate_code)',
+        'This affiliate code is already used.',
+    )
 
     # ------------------------------------------------------------ type
     @api.depends('is_company', 'is_affiliate')

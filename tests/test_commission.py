@@ -97,7 +97,7 @@ class TestCommission(AffiliateCase):
     def test_only_managers_record_payouts(self):
         self._paid_order()
         salesman = self.env['res.users'].create({
-            'name': 'Sales', 'login': 'aff_sales', 'groups_id': [(6, 0, self.env.ref('base.group_user').ids)]})
+            'name': 'Sales', 'login': 'aff_sales', 'group_ids': [(6, 0, self.env.ref('base.group_user').ids)]})
         with self.assertRaises(AccessError):
             self._payout(10.0).with_user(salesman).read(['amount'])
 
@@ -132,7 +132,7 @@ class TestCommissionPage(HttpCase):
     def test_affiliate_sees_rate_commission_and_payments(self):
         portal = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Hoa Affiliate', 'login': 'hoa@affiliate.test', 'password': 'secret-123',
-            'groups_id': [(6, 0, [self.env.ref('base.group_portal').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id,
                                   self.env.ref('isd_affiliate.group_affiliate_portal').id])]})
         affiliate = portal.partner_id
         affiliate.write({'is_affiliate': True, 'affiliate_commission_type': 'percent',

@@ -41,7 +41,7 @@ class AffiliateLogin(http.Controller):
         if _too_many_failures(ip):
             return self._render(dict(values, error=_('Too many failed sign-ins. Please wait a few minutes.')))
         try:
-            request.session.authenticate(request.db, {
+            request.session.authenticate(request.env, {
                 'login': values['login'], 'password': post.get('password') or '', 'type': 'password'})
         except AccessDenied:
             _failures[ip].append(time.time())

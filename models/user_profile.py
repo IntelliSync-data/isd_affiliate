@@ -93,7 +93,7 @@ class UserProfile(models.Model):
                 'product_uom_qty': 1,
                 'price_unit': self.total_cost,
                 # The order price is what the customer pays: no tax on top
-                'tax_id': [(5, 0, 0)],
+                'tax_ids': [(5, 0, 0)],
             })],
         }
 

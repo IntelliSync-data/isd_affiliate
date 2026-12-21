@@ -66,7 +66,7 @@
                 <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
                 <filter name="date" string="Transfer Date" date="date"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_affiliate" string="Affiliate" context="{'group_by': 'affiliate_id'}"/>
                     <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
                 </group>

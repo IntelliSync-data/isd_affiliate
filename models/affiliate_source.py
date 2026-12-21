@@ -32,9 +32,10 @@ class AffiliateSource(models.Model):
                               help='Only active sources can be picked for a link')
     sequence = fields.Integer(default=10)
 
-    _sql_constraints = [
-        ('key_unique', 'unique(key)', 'Another source already uses this key.'),
-    ]
+    _key_unique = models.Constraint(
+        'unique(key)',
+        'Another source already uses this key.',
+    )
 
     @api.constrains('key')
     def _check_key(self):
