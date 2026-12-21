@@ -48,8 +48,8 @@ class TestSignupAndApi(HttpCase):
         # Their page, with their code and link, behind the login just made
         self.assertIn(partner.affiliate_code, response.text)
         self.assertIn('https://bloompod.vn?ref=%s' % partner.affiliate_code, response.text)
-        # And no way into /odoo: Odoo sends a portal user to /my
-        self.assertTrue(self.url_open('/odoo').url.split('?')[0].endswith('/my'))
+        # And no way into /odoo: Odoo sends a portal user to /my, which sends an affiliate on
+        self.assertTrue(self.url_open('/odoo').url.split('?')[0].endswith('/my-affiliate'))
 
     def test_signup_waits_for_approval_when_asked(self):
         self.env['ir.config_parameter'].sudo().set_param('isd_affiliate.require_approval', 'True')
