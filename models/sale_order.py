@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models
+import logging
+
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class SaleOrder(models.Model):
@@ -27,6 +32,15 @@ class SaleOrder(models.Model):
     ], string='Commission Status', default='none', copy=False, readonly=True, tracking=True,
         help='Earned when the order is paid; reversed when it is cancelled or refunded')
 
+    @api.constrains('affiliate_id', 'partner_id')
+    def _check_affiliate_not_the_buyer(self):
+        for order in self:
+            if order.affiliate_id and order.affiliate_id._affiliate_is_self(order.partner_id):
+                raise ValidationError(_(
+                    'Order %(order)s: %(affiliate)s cannot be the affiliate of their own order '
+                    '(same contact, email or phone).',
+                    order=order.name, affiliate=order.affiliate_id.name))
+
     # ------------------------------------------------------------ commission
     def _affiliate_commission_amount(self):
         self.ensure_one()
@@ -41,6 +55,10 @@ class SaleOrder(models.Model):
         """Fix the commission of paid orders that have an affiliate."""
         for order in self:
             if order.state != 'sale' or not order.affiliate_id or order.affiliate_commission_state == 'reversed':
+                continue
+            # Last guard: an order that slipped in before the checks existed earns nothing
+            if order.affiliate_id._affiliate_is_self(order.partner_id):
+                _logger.warning('isd_affiliate: no commission on %s, the affiliate is the buyer', order.name)
                 continue
             order.sudo().write({
                 'affiliate_commission': order._affiliate_commission_amount(),

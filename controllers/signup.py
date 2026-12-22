@@ -87,17 +87,17 @@ class AffiliateSignup(http.Controller):
         """A portal user from Odoo's portal template, plus the Affiliate group.
 
         The default user template used by ordinary sign-ups is not touched.
-        A contact that already has this email (a past customer) is reused
-        rather than duplicated.
+        The affiliate always gets a contact of its own, even when a past
+        customer has this email: reusing the customer's contact turned it into
+        an affiliate, and every order it had placed showed an affiliate as its
+        customer. Self-referrals are still caught by the email.
         """
         env = request.env
-        Partner = env['res.partner'].sudo()
-        partner = Partner.search([('email', '=ilike', values['email']), ('user_ids', '=', False)], limit=1)
-        if not partner:
-            partner = Partner.create({'name': values['name'], 'email': values['email']})
         approval = env['ir.config_parameter'].sudo().get_param('isd_affiliate.require_approval') == 'True'
-        partner.write({
-            'phone': values['phone'] or partner.phone,
+        partner = env['res.partner'].sudo().create({
+            'name': values['name'],
+            'email': values['email'],
+            'phone': values['phone'] or False,
             'is_affiliate': True,
             'is_company': False,
             'affiliate_state': 'pending' if approval else 'approved',

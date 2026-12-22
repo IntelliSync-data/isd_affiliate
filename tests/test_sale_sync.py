@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from ..models.user_profile import REF_KEY, SOURCE_KEY
@@ -66,6 +67,31 @@ class TestSaleSync(AffiliateCase):
         order = self._order(self.affiliate.affiliate_code, 'nope')
         self.assertEqual(order.affiliate_id, self.affiliate)
         self.assertEqual(order.affiliate_source_id, self.website)
+
+    def test_self_purchase_by_phone_or_signed_in(self):
+        self.affiliate.phone = '0912 345 678'
+        other_email = self.env['res.partner'].create({
+            'name': 'Lan alt', 'email': 'lan.other@mail.test', 'phone': '+84 912-345-678'})
+        self.assertFalse(self._order(self.affiliate.affiliate_code, partner=other_email).affiliate_id,
+                         'same phone, another email')
+        # Signed in as the affiliate, any email is still the affiliate
+        user = self.env['res.users'].create({
+            'name': 'Lan', 'login': 'lan-login@affiliate.test', 'partner_id': self.affiliate.id})
+        order = self.env['user.profile'].with_user(user).sudo().with_context(
+            **{REF_KEY: self.affiliate.affiliate_code}).create({
+                'partner_id': self.buyer.id, 'profile_id': self.package.id, 'locked_cost': 1000.0})
+        self.assertFalse(order.affiliate_id, 'signed in as the affiliate')
+        # A different person still counts
+        self.assertEqual(self._order(self.affiliate.affiliate_code).affiliate_id, self.affiliate)
+
+    def test_self_affiliate_cannot_be_set_by_hand(self):
+        self.affiliate.phone = '0912345678'
+        own = self.env['res.partner'].create({'name': 'Lan', 'phone': '84912345678'})
+        order = self._order(partner=own)
+        with self.assertRaises(ValidationError):
+            order.affiliate_id = self.affiliate
+        with self.assertRaises(ValidationError):
+            order.sale_order_id.affiliate_id = self.affiliate
 
     def test_missing_source_defaults_to_website(self):
         # The shared link has no ssm= at all (ref= only)
