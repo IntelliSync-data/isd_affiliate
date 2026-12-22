@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import random
+import re
 from urllib.parse import urlencode
 
 from odoo import _, api, fields, models
@@ -243,6 +244,37 @@ class ResPartner(models.Model):
         return self.sudo().search([
             ('affiliate_code', '=', code), ('is_affiliate', '=', True),
             ('affiliate_state', '=', 'approved')], limit=1)
+
+    @staticmethod
+    def _affiliate_phone_key(phone):
+        """The last 9 digits, so 0912 345 678 and +84 912 345 678 compare equal."""
+        digits = re.sub(r'\D', '', phone or '')
+        return digits[-9:] if len(digits) >= 9 else ''
+
+    def _affiliate_is_self(self, buyer):
+        """True when this affiliate and the buyer are the same person.
+
+        The affiliate's contact is not the customer's own (a past customer who
+        signs up keeps both), so the contact alone proves nothing: the same
+        email or phone number counts as the affiliate buying through their own
+        link.
+        """
+        self.ensure_one()
+        buyer = buyer.sudo()
+        if not buyer:
+            return False
+        people, buyers = self.sudo(), buyer
+        if people == buyers:
+            return True
+        emails = {(p.email or '').strip().lower() for p in people} - {''}
+        if emails & ({(p.email or '').strip().lower() for p in buyers} - {''}):
+            return True
+        return bool(self._affiliate_phone_keys(people) & self._affiliate_phone_keys(buyers))
+
+    def _affiliate_phone_keys(self, partners):
+        # mobile is gone from res.partner in Odoo 19
+        fields_ = [f for f in ('phone', 'mobile') if f in partners._fields]
+        return {self._affiliate_phone_key(p[f]) for p in partners for f in fields_} - {''}
 
     # ---------------------------------------------------- referred sales
     def _compute_affiliate_sales(self):

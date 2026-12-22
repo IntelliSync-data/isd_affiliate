@@ -48,8 +48,8 @@ class TestSignupAndApi(HttpCase):
         # Their page, with their code and link, behind the login just made
         self.assertIn(partner.affiliate_code, response.text)
         self.assertIn('https://bloompod.vn?ref=%s' % partner.affiliate_code, response.text)
-        # And no way into /odoo: Odoo sends a portal user to /my
-        self.assertTrue(self.url_open('/odoo').url.split('?')[0].endswith('/my'))
+        # And no way into /odoo: Odoo sends a portal user to /my, which sends an affiliate on
+        self.assertTrue(self.url_open('/odoo').url.split('?')[0].endswith('/my-affiliate'))
 
     def test_signup_waits_for_approval_when_asked(self):
         self.env['ir.config_parameter'].sudo().set_param('isd_affiliate.require_approval', 'True')
@@ -65,11 +65,22 @@ class TestSignupAndApi(HttpCase):
         response = self._register(email='DUP@affiliate.test')
         self.assertIn('already exists', response.text)
         self.assertIn('do not match', self._register(email='x@affiliate.test', confirm_password='other-123').text)
-        # A past customer's contact is reused, not duplicated
+        # A past customer keeps their contact: the affiliate gets one of its own
         customer = self.env['res.partner'].create({'name': 'Old Customer', 'email': 'old@customer.test'})
         self._register(email='old@customer.test')
-        self.assertTrue(customer.is_affiliate)
-        self.assertEqual(self.env['res.partner'].search_count([('email', '=', 'old@customer.test')]), 1)
+        self.assertFalse(customer.is_affiliate)
+        self.assertEqual(customer.company_type, 'person')
+        affiliate = self.env['res.users'].search([('login', '=', 'old@customer.test')]).partner_id
+        self.assertNotEqual(affiliate, customer)
+        self.assertTrue(affiliate.is_affiliate)
+        # Their next order still lands on the customer contact, never the affiliate's
+        self.url_open('/web/session/logout')
+        package = make_package(self.env)
+        result = self.url_open('/api/profile/create', data=json.dumps({'jsonrpc': '2.0', 'params': {
+            'package_id': package.id, 'email': 'old@customer.test', 'name': 'Old Customer'}}),
+            headers={'Content-Type': 'application/json'}).json()['result']
+        self.assertTrue(result.get('success'), result)
+        self.assertEqual(self.env['user.profile'].browse(result['user_profile_id']).partner_id, customer)
 
     def test_closed_signup(self):
         self.env['ir.config_parameter'].sudo().set_param('isd_affiliate.signup_enabled', 'False')

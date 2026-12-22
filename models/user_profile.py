@@ -2,7 +2,7 @@
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -44,9 +44,10 @@ class UserProfile(models.Model):
         if not affiliate:
             return Partner.browse(), self.env['isd.affiliate.source'].browse()
         buyer = Partner.sudo().browse(partner_id).exists()
-        if buyer and (buyer == affiliate or (
-                buyer.email and affiliate.email
-                and buyer.email.strip().lower() == affiliate.email.strip().lower())):
+        # Signed in as the affiliate, the buyer is the affiliate whatever email they typed
+        user = self.env.user
+        signed_in_self = not user._is_public() and user.partner_id == affiliate
+        if signed_in_self or affiliate._affiliate_is_self(buyer):
             _logger.info('isd_affiliate: order by %s ignored as a self-referral', affiliate.affiliate_code)
             return Partner.browse(), self.env['isd.affiliate.source'].browse()
         source = self.env['isd.affiliate.source']._by_key(self.env.context.get(SOURCE_KEY))
@@ -55,6 +56,15 @@ class UserProfile(models.Model):
             # từ website thay vì bỏ trống nguồn.
             source = self.env['isd.affiliate.source']._by_key('website')
         return affiliate, source
+
+    @api.constrains('affiliate_id', 'partner_id')
+    def _check_affiliate_not_the_buyer(self):
+        for order in self:
+            if order.affiliate_id and order.affiliate_id._affiliate_is_self(order.partner_id):
+                raise ValidationError(_(
+                    'Order %(order)s: %(affiliate)s cannot be the affiliate of their own order '
+                    '(same contact, email or phone).',
+                    order=order.order_code or order.display_name, affiliate=order.affiliate_id.name))
 
     @api.model_create_multi
     def create(self, vals_list):
