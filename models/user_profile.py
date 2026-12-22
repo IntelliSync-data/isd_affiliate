@@ -158,6 +158,17 @@ class UserProfile(models.Model):
             except Exception:
                 _logger.exception('isd_affiliate: could not update the Sale Order of order %s', order.order_code)
 
+    def _auto_invoice_create_move(self):
+        """Auto Create Invoice: invoice the confirmed Sale Order when there is
+        one, so the sale reads Invoiced and its invoice is the order's."""
+        self.ensure_one()
+        sale = self.sale_order_id.sudo()
+        if sale.state == 'sale' and sale.invoice_status == 'to invoice':
+            moves = sale._create_invoices()
+            if moves:
+                return moves[:1]
+        return super()._auto_invoice_create_move()
+
     def action_create_sale_order(self):
         self.ensure_one()
         if self.sale_order_id:
