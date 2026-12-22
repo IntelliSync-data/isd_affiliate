@@ -93,6 +93,22 @@ class TestSaleSync(AffiliateCase):
         with self.assertRaises(ValidationError):
             order.sale_order_id.affiliate_id = self.affiliate
 
+    def test_auto_invoice_comes_from_the_sale_order(self):
+        param = self.env['ir.config_parameter'].sudo()
+        param.set_param('isd_profile_management.pm_enable_invoiced_stage', 'True')
+        param.set_param('isd_profile_management.pm_auto_create_invoice', 'True')
+        order = self._order(self.affiliate.affiliate_code)
+        order.payment_status = 'paid'
+        sale = order.sale_order_id
+        self.assertEqual(sale.state, 'sale')
+        order.write({'state': 'completed'})
+        self.assertEqual(order.state, 'invoiced')
+        move = self.env['account.move'].browse(order.invoice_move_ref)
+        self.assertEqual(move.state, 'posted')
+        self.assertIn(move, sale.invoice_ids)
+        self.assertEqual(sale.invoice_status, 'invoiced')
+        self.assertEqual(move.amount_total, 1000.0)
+
     def test_missing_source_defaults_to_website(self):
         # The shared link has no ssm= at all (ref= only)
         order = self._order(self.affiliate.affiliate_code)
