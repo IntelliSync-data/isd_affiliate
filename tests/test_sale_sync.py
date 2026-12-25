@@ -102,7 +102,7 @@ class TestSaleSync(AffiliateCase):
         sale = order.sale_order_id
         self.assertEqual(sale.state, 'sale')
         order.write({'state': 'completed'})
-        self.assertEqual(order.state, 'invoiced')
+        self.assertEqual(order.state, 'receipted')
         move = self.env['account.move'].browse(order.invoice_move_ref)
         self.assertEqual(move.state, 'posted')
         self.assertIn(move, sale.invoice_ids)
